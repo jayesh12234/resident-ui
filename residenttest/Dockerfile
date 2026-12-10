@@ -1,6 +1,6 @@
 # Start with a base image that includes Java 21.
 # openjdk:21-slim is no longer published on Docker Hub.
-FROM debian:bookworm-slim
+FROM debian:trixie-slim
 
 # Install additional dependencies, such as Selenium, Chrome, and kubectl
 USER root
