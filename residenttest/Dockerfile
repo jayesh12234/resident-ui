@@ -1,11 +1,13 @@
-# Start with a base image that includes Java 21
-FROM openjdk:21-slim
+# Start with a base image that includes Java 21.
+# openjdk:21-slim is no longer published on Docker Hub.
+FROM debian:bookworm-slim
 
 # Install additional dependencies, such as Selenium, Chrome, and kubectl
 USER root
 
 RUN apt-get update && \
-    apt-get install -y wget curl unzip xvfb libxi6 libgconf-2-4 chromium chromium-driver
+    apt-get install -y openjdk-21-jdk wget curl unzip xvfb libxi6 chromium chromium-driver && \
+    rm -rf /var/lib/apt/lists/*
 
 # Install kubectl
 RUN curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl" && \
