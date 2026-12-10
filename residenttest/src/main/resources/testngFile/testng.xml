@@ -24,7 +24,6 @@
 		</classes>
 	</test>
 
-	<!-- Runs last: it changes the identity's email, which later OTP logins depend on -->
 	<test name="RESIDENT-UI-AUTOMATION-RUN-EMAIL-UPDATE">
 		<classes>
 			<class name="io.mosip.testrig.residentui.testcase.UpdateMyData">
