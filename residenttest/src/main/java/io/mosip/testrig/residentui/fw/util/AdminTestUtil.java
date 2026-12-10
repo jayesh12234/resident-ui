@@ -255,7 +255,8 @@ try {
 	    	
 	   // 	initialize();
 	    	
-			DateFormat dateFormatter = new SimpleDateFormat("YYYYMMddHHmmss");
+			DateFormat dateFormatter = new SimpleDateFormat("yyyyMMddHHmmss");
+			dateFormatter.setTimeZone(TimeZone.getTimeZone("UTC"));
 			Calendar cal = Calendar.getInstance();
 			String timestampValue = dateFormatter.format(cal.getTime());
 			String rid = "27847" + RandomStringUtils.randomNumeric(10) + timestampValue;
