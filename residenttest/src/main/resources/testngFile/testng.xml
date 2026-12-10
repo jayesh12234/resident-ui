@@ -13,25 +13,10 @@
 			<class name="io.mosip.testrig.residentui.testcase.SecureMyId" />
 			<class name="io.mosip.testrig.residentui.testcase.ShareMyData" />
 			<class name="io.mosip.testrig.residentui.testcase.TrackMyRequests" />
-			<class name="io.mosip.testrig.residentui.testcase.UpdateMyData">
-				<methods>
-					<exclude name="UpdateDataWithEmail" />
-				</methods>
-			</class>
+			<class name="io.mosip.testrig.residentui.testcase.UpdateMyData" />
 			<class name="io.mosip.testrig.residentui.testcase.VerifyPhoneNumberEmailID" />
 			<class name="io.mosip.testrig.residentui.testcase.ViewMyHistory" />
 			<class name="io.mosip.testrig.residentui.testcase.GetMyUIN" />
-		</classes>
-	</test>
-
-	<!-- Runs last: it changes the identity's email, which later OTP logins depend on -->
-	<test name="RESIDENT-UI-AUTOMATION-RUN-EMAIL-UPDATE">
-		<classes>
-			<class name="io.mosip.testrig.residentui.testcase.UpdateMyData">
-				<methods>
-					<include name="UpdateDataWithEmail" />
-				</methods>
-			</class>
 		</classes>
 	</test>
 		<listeners>
