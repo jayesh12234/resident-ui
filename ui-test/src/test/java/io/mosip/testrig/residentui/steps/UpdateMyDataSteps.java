@@ -12,6 +12,8 @@ import io.mosip.testrig.uitestrig.browser.PlaywrightFactory;
 public class UpdateMyDataSteps {
 
     private static final long RETRY_INTERVAL_MILLIS = 10_000;
+    /** One identity is shared by every update scenario, so they must not edit it at the same time. */
+    private static final Object UPDATE_LOCK = new Object();
 
     private UpdateMyDataPage page() {
         return new UpdateMyDataPage(PlaywrightFactory.getPage());
@@ -24,16 +26,19 @@ public class UpdateMyDataSteps {
 
     @When("the user updates their name details")
     public void updateName() {
+        synchronized (UPDATE_LOCK) {
         retryWhileEarlierRequestPending(() -> {
             page().fillNameFields();
             page().preview();
             page().submit();
             page().confirmUpdate();
         });
+        }
     }
 
     @When("the user updates their address details")
     public void updateAddress() {
+        synchronized (UPDATE_LOCK) {
         retryWhileEarlierRequestPending(() -> {
             page().selectAddressTab();
             page().fillAddressFields();
@@ -41,6 +46,7 @@ public class UpdateMyDataSteps {
             page().submit();
             page().confirmUpdate();
         });
+        }
     }
 
     // Commits to the new email as the identity's address going forward (no revert) — loginEmail
@@ -49,10 +55,12 @@ public class UpdateMyDataSteps {
     // addresses until the backend has fully switched over.
     @When("the user updates their email address")
     public void updateEmail() {
+        synchronized (UPDATE_LOCK) {
         String newEmail = ResidentTestData.generateUniqueEmail();
         retryWhileEarlierRequestPending(() -> changeEmailTo(newEmail));
         ResidentTestData.previousLoginEmail = ResidentTestData.loginEmail;
         ResidentTestData.loginEmail = newEmail;
+        }
     }
 
     private void changeEmailTo(String email) {
@@ -70,10 +78,12 @@ public class UpdateMyDataSteps {
 
     @When("the user updates their preferred language")
     public void updateLanguage() {
+        synchronized (UPDATE_LOCK) {
         retryWhileEarlierRequestPending(() -> {
             page().selectLanguageTab();
             page().selectPreferredLanguage();
         });
+        }
     }
 
     @Then("the data update should be confirmed")

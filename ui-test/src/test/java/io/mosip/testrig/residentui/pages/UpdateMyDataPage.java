@@ -66,14 +66,16 @@ public class UpdateMyDataPage extends BasePage {
         }
         if (popup.count() == 0) return;
 
-        Locator confirmBtn = popup.locator("button:has-text('Confirm')");
+        // Button labels follow the portal language (loginlang), so match the stable classes
+        // rather than the English words Confirm / Cancel.
+        Locator confirmBtn = popup.locator(".confirm-btn");
         if (confirmBtn.count() > 0) {
             logger.info("'Existing request found' popup shown: confirming deletion of the pending request");
-            confirmBtn.click();
+            confirmBtn.first().click();
         } else {
             logger.info("'Existing request found' popup shown but still Pending (not yet cancellable) — "
                     + "dismissing and retrying later");
-            popup.locator("button:has-text('Cancel')").click();
+            popup.locator(".cancel-btn").first().click();
         }
         throw new PendingRequestException();
     }
@@ -165,7 +167,17 @@ public class UpdateMyDataPage extends BasePage {
         cancelPendingRequestPopupIfShown(false);
         String lang = MosipTestDataManager.getLanguageList().isEmpty() ? "eng"
                 : MosipTestDataManager.getLanguageList().get(0);
-        fill("#addressLine1" + lang, RandomStringUtils.randomAlphabetic(10), "Enter Address Line 1");
+        // Desktop and mobile copies share the attribute name; only the visible one can be filled.
+        // Focusing the field can open the in-progress dialog, so close that and try once more.
+        String address = RandomStringUtils.randomAlphabetic(10);
+        Locator addressLine = page.locator("#addressTab input[id^='addressLine1']:not([readonly])").locator("visible=true");
+        try {
+            addressLine.first().fill(address);
+        } catch (RuntimeException e) {
+            cancelPendingRequestPopupIfShown(true);
+            addressLine.first().fill(address);
+        }
+        logger.info("Enter Address Line 1");
         // Each dropdown fetches its child's options, so wait before opening the next one.
         selectDropdownFirstOption("#Region" + lang);
         waitForNetworkIdle();

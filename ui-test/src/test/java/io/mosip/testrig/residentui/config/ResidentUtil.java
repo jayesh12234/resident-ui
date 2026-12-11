@@ -19,6 +19,7 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.List;
+import java.util.TimeZone;
 
 public class ResidentUtil {
 
@@ -30,7 +31,8 @@ public class ResidentUtil {
     public static String generateUIN() {
         KernelAuthentication auth = MosipTestDataManager.newKernelAuth();
         String applnUri = UiConfigManager.getproperty("apiInternalEndPoint");
-        DateFormat fmt = new SimpleDateFormat("YYYYMMddHHmmss");
+        DateFormat fmt = new SimpleDateFormat("yyyyMMddHHmmss");
+        fmt.setTimeZone(TimeZone.getTimeZone("UTC"));
         String rid = "27847" + RandomStringUtils.randomNumeric(10) + fmt.format(Calendar.getInstance().getTime());
 
         String uin = fetchUnusedUIN(auth, applnUri);
