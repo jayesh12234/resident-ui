@@ -64,6 +64,7 @@ public class UpdateMyData extends BaseClass {
 
 	}
 	
+	@Test(priority = 1)
 	public void UpdateDataWithEmail() throws Exception {
 		Commons.wait(ConfigManager.packetUpdateWait()*60000);
 		String tempemail1 = ConfigManager.gettempemail1();
