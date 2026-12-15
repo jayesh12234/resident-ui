@@ -57,11 +57,6 @@ public class UpdateMyDataPage extends BasePage {
      * — while the backend still refuses deletion — only a "Cancel" button that just dismisses
      * the dialog. Either is handled; only whether the request also got deleted differs.
      */
-    /**
-     * Locates the "Existing request found" dialog. Source uses {@code #draftCancelPopup}; some
-     * deployed builds render the same dialog as {@code #messagePopup} /
-     * {@code .data-inprogress-main-card}. Match by heading text when the id differs.
-     */
     private Locator findExistingRequestPopup() {
         Locator draft = page.locator("#draftCancelPopup");
         if (draft.count() > 0) return draft;
@@ -71,7 +66,7 @@ public class UpdateMyDataPage extends BasePage {
         Locator overlay = page.locator(".cdk-overlay-pane")
                 .filter(new Locator.FilterOptions().setHasText("Existing request found"));
         if (overlay.count() > 0) return overlay.first();
-        return draft; // empty
+        return draft;
     }
 
     public void cancelPendingRequestPopupIfShown(boolean pollBriefly) {
@@ -82,7 +77,6 @@ public class UpdateMyDataPage extends BasePage {
         }
         if (popup.count() == 0) return;
 
-        // Prefer stable classes — button labels follow loginlang (e.g. Sinhala), not English.
         Locator confirmBtn = popup.locator(".confirm-btn");
         if (confirmBtn.count() == 0) {
             confirmBtn = popup.locator("button:has-text('Confirm')");
@@ -289,14 +283,8 @@ public class UpdateMyDataPage extends BasePage {
         click("#dismissBtn", "Dismiss the popup");
     }
 
-    /**
-     * Starts a second Update My Data attempt (Address) while an earlier request is still
-     * pending. Interacts with an address field so the existing-request popup can surface.
-     * Does not dismiss that popup — the assertion step owns that.
-     */
     public void attemptAddressUpdateWhileRequestInProgress() {
         selectAddressTab();
-        // getPendingDrafts() polls asynchronously before isUpdatedataInProgress can fire.
         page.waitForTimeout(3_000);
 
         String lang = MosipTestDataManager.getLanguageList().isEmpty() ? "eng"
@@ -325,7 +313,6 @@ public class UpdateMyDataPage extends BasePage {
         }
     }
 
-    /** True when the existing-request popup is present; optionally polls up to {@code secondsToPoll}. */
     public boolean isPendingRequestPopupVisible(int secondsToPoll) {
         for (int i = 0; i <= Math.max(secondsToPoll, 0); i++) {
             if (page.getByText("Existing request found").count() > 0) return true;
