@@ -82,6 +82,16 @@ public class UpdateMyDataSteps {
         page().dismissPopup();
     }
 
+    @When("the user attempts to update their address details while a request is in progress")
+    public void attemptAddressUpdateWhileRequestInProgress() {
+        page().attemptAddressUpdateWhileRequestInProgress();
+    }
+
+    @Then("the existing request cancellation popup should be displayed")
+    public void assertExistingRequestCancellationPopup() {
+        page().assertExistingRequestCancellationPopup();
+    }
+
     /**
      * Runs the update; when the "Existing request found" popup blocks it, the popup is
      * cancelled, Update My Data is reopened, and the update retried every 10s for up to

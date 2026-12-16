@@ -35,8 +35,6 @@ public class UpdateMyDataPage extends BasePage {
         }
     }
 
-    private static final String PENDING_REQUEST_POPUP = "#draftCancelPopup";
-
     /**
      * Re-navigates to the base URL first rather than assuming we're already on the dashboard —
      * the existing session routes straight back to it, no re-login involved — so this is safe
@@ -59,21 +57,43 @@ public class UpdateMyDataPage extends BasePage {
      * — while the backend still refuses deletion — only a "Cancel" button that just dismisses
      * the dialog. Either is handled; only whether the request also got deleted differs.
      */
+    private Locator findExistingRequestPopup() {
+        Locator draft = page.locator("#draftCancelPopup");
+        if (draft.count() > 0) return draft;
+        Locator card = page.locator(".data-inprogress-main-card")
+                .filter(new Locator.FilterOptions().setHasText("Existing request found"));
+        if (card.count() > 0) return card.first();
+        Locator overlay = page.locator(".cdk-overlay-pane")
+                .filter(new Locator.FilterOptions().setHasText("Existing request found"));
+        if (overlay.count() > 0) return overlay.first();
+        return draft;
+    }
+
     public void cancelPendingRequestPopupIfShown(boolean pollBriefly) {
-        Locator popup = page.locator(PENDING_REQUEST_POPUP);
+        Locator popup = findExistingRequestPopup();
         for (int i = 0; pollBriefly && i < 8 && popup.count() == 0; i++) {
             page.waitForTimeout(1_000);
+            popup = findExistingRequestPopup();
         }
         if (popup.count() == 0) return;
 
-        Locator confirmBtn = popup.locator("button:has-text('Confirm')");
+        Locator confirmBtn = popup.locator(".confirm-btn");
+        if (confirmBtn.count() == 0) {
+            confirmBtn = popup.locator("button:has-text('Confirm')");
+        }
         if (confirmBtn.count() > 0) {
             logger.info("'Existing request found' popup shown: confirming deletion of the pending request");
-            confirmBtn.click();
+            confirmBtn.first().click();
+            waitForNetworkIdle();
+            dismissPopupIfPresent("#dismissBtn");
         } else {
             logger.info("'Existing request found' popup shown but still Pending (not yet cancellable) — "
                     + "dismissing and retrying later");
-            popup.locator("button:has-text('Cancel')").click();
+            Locator cancelBtn = popup.locator(".cancel-btn");
+            if (cancelBtn.count() == 0) {
+                cancelBtn = popup.locator("button:has-text('Cancel')");
+            }
+            cancelBtn.first().click();
         }
         throw new PendingRequestException();
     }
@@ -261,6 +281,58 @@ public class UpdateMyDataPage extends BasePage {
 
     public void dismissPopup() {
         click("#dismissBtn", "Dismiss the popup");
+    }
+
+    public void attemptAddressUpdateWhileRequestInProgress() {
+        selectAddressTab();
+        page.waitForTimeout(3_000);
+
+        String lang = MosipTestDataManager.getLanguageList().isEmpty() ? "eng"
+                : MosipTestDataManager.getLanguageList().get(0);
+        Locator addressLine = page.locator("#addressLine1" + lang);
+        try {
+            if (addressLine.count() > 0 && addressLine.isVisible()) {
+                addressLine.click(new Locator.ClickOptions().setTimeout(5_000));
+                if (isPendingRequestPopupVisible(5)) return;
+                addressLine.fill(RandomStringUtils.randomAlphabetic(10));
+                if (isPendingRequestPopupVisible(5)) return;
+            }
+
+            Locator region = page.locator("#Region" + lang + ":visible").first();
+            if (region.count() > 0) {
+                region.click(new Locator.ClickOptions().setTimeout(5_000));
+            }
+        } catch (RuntimeException e) {
+            logger.info("Address interaction interrupted (likely by in-progress popup): {}", e.getMessage());
+        }
+
+        if (!isPendingRequestPopupVisible(10)) {
+            throw new IllegalStateException(
+                    "Expected existing-request cancellation popup after attempting an address "
+                            + "update while another request is in progress");
+        }
+    }
+
+    public boolean isPendingRequestPopupVisible(int secondsToPoll) {
+        for (int i = 0; i <= Math.max(secondsToPoll, 0); i++) {
+            if (page.getByText("Existing request found").count() > 0) return true;
+            if (i < secondsToPoll) page.waitForTimeout(1_000);
+        }
+        return false;
+    }
+
+    public void assertExistingRequestCancellationPopup() {
+        if (!isPendingRequestPopupVisible(8)) {
+            throw new IllegalStateException(
+                    "Expected existing-request cancellation popup but it was not visible");
+        }
+        Locator cancelBtn = page.locator(".cancel-btn");
+        if (cancelBtn.count() == 0) {
+            cancelBtn = page.locator("button:has-text('Cancel')");
+        }
+        if (cancelBtn.count() > 0) {
+            cancelBtn.first().click();
+        }
     }
 
 }

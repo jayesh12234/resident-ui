@@ -24,3 +24,6 @@ Feature: Update My Data
     When the user navigates to Update My Data
     And the user updates their email address
     Then the data update should be confirmed
+    When the user navigates to Update My Data
+    And the user attempts to update their address details while a request is in progress
+    Then the existing request cancellation popup should be displayed
