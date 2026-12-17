@@ -3,8 +3,8 @@ modules:
     enabled: true
     image:
       registry: docker.io
-      repository: mosipid/residenttest
-      tag: 0.9.1
+      repository: mosipqa/uitest-resident
+      tag: 0.9.x
   - name: admin-ui
     enabled: false
   - name: pmp-ui

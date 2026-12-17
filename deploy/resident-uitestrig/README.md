@@ -9,6 +9,11 @@ UITESTRIG will test end-to-end functional flows involving multiple UI modules.
 ./install.sh
 ```
 
+The Playwright suite reads `baseUrl` as the Resident Portal URL. `install.sh` sets
+`uitestrig.configmaps.uitestrig.baseUrl` from `global.mosip-resident-host`
+(`https://resident.<env>`). `keycloak-external-url` and the client secrets come from the
+copied `keycloak-host` ConfigMap and `keycloak-client-secrets` Secret.
+
 ## Uninstall
 * To uninstall UITESTRIG, run `delete.sh` script.
 ```sh
